@@ -37,10 +37,10 @@
     try {
       response = await fetch("http://127.0.0.1:8765/health");
     } catch {
-      throw new Error("Start the local OCR service first with `npm run backend`.");
+      throw new Error("Start the local OCR and translation service first with `npm run backend`.");
     }
     if (!response.ok) {
-      throw new Error("The local OCR service is not ready. Restart it with `npm run backend`.");
+      throw new Error("The local OCR and translation service is not ready. Restart it with `npm run backend`.");
     }
   }
 
@@ -104,7 +104,7 @@
           throw new Error("Image-host access is needed to read page images locally.");
         }
         await activateOverlay(request.tab);
-        status.textContent = "Ready. Choose an image on the page to run OCR.";
+        status.textContent = "Ready. Choose an image on the page to run local OCR and translation.";
       } catch (error) {
         showError(error);
       } finally {
@@ -126,7 +126,7 @@
         return;
       }
       await activateOverlay(tab);
-      status.textContent = "Ready. Choose an image on the page to run OCR.";
+      status.textContent = "Ready. Choose an image on the page to run local OCR and translation.";
     } catch (error) {
       showError(error);
     }

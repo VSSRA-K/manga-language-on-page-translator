@@ -1,18 +1,36 @@
 # Manga Language On-Page Translator
 
-A Chrome extension prototype that recognizes text in manga page images and
-previews the recognized source text over the image.
+A Chrome extension prototype that recognizes text in manga page images,
+translates it into English, and previews the translation over the image.
 
-## Current prototype
+## How it works
 
-- The extension lets you select a page image and sends its bytes to a local
-  OCR service running on your PC.
-- OCR runs with Tesseract.js. The first request for a language downloads its
-  recognition data; the page image itself is not sent to a third party.
-- The extension asks for access only to the current page and image-host domains
-  it finds when you start it.
-- The overlay is an OCR preview of the source text. Automatic translation,
-  text removal, and replacing text inside speech bubbles are not implemented.
+- The extension fetches the selected page image and sends it only to the local
+  service running on your PC.
+- Tesseract.js performs OCR locally. The first request for a source language
+  downloads its recognition data.
+- Transformers.js runs a source-to-English OPUS-MT model locally. Each model
+  is downloaded from Hugging Face the first time that source language is used
+  and cached under your user data directory, outside this repository.
+- Images and recognized text are not sent to Hugging Face or another
+  translation service. Internet access is needed for the initial model
+  downloads; cached models are used for later inference.
+- The overlay keeps OCR coordinates and shows the translated text. Hover over
+  an overlay to inspect the OCR source text.
+
+The current translation models are:
+
+| Source language | Model |
+| --- | --- |
+| Spanish | [onnx-community/opus-mt-es-en](https://huggingface.co/onnx-community/opus-mt-es-en) |
+| Italian | [onnx-community/opus-mt-it-en](https://huggingface.co/onnx-community/opus-mt-it-en) |
+| Korean | [Xenova/opus-mt-ko-en](https://huggingface.co/Xenova/opus-mt-ko-en) |
+| Japanese | [onnx-community/opus-mt-ja-en](https://huggingface.co/onnx-community/opus-mt-ja-en) |
+| Simplified Chinese | [onnx-community/opus-mt-zh-en](https://huggingface.co/onnx-community/opus-mt-zh-en) |
+
+Review each model card for its license and attribution terms before
+redistributing a build or its downloaded model files. English can be selected
+as the source language and is passed through without translation.
 
 ## Build and install
 
@@ -30,16 +48,11 @@ previews the recognized source text over the image.
    overlay**. If the popup then shows **Grant image access**, select it to
    confirm access to this page's image hosts.
 3. In the on-page panel, select **Choose image**, then click a page image.
-4. Select **Read image with local OCR**. The first run may download a language
-   model, and can take longer than subsequent runs.
-5. Use **Clear OCR preview** to remove the recognized-text overlays.
+4. Select **OCR + translate locally**. The first use of OCR or translation
+   for that language may download model files and take longer.
+5. Use **Clear translation overlays** to remove the translated-text overlays.
 
-Supported OCR selections include Spanish, Italian, Korean, Japanese vertical
-text, simplified Chinese, and English. Choose the language that matches the
-page; automatic language detection is not included yet.
-
-## Next step
-
-Choose a translation approach and connect it to the OCR output. OCR regions
-already include text and image coordinates so translated text can replace the
-source text in the on-page preview.
+Automatic source-language detection, removal of original text, and painting
+translated text into the original speech bubbles are not implemented. OCR
+regions are translated individually, so a line may lack surrounding dialogue
+context.

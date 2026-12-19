@@ -86,7 +86,7 @@
         pointer-events: none;
       }
     </style>
-    <section id="panel" aria-label="Manga OCR preview">
+    <section id="panel" aria-label="Manga translation preview">
       <div class="heading">
         <h2>Manga Translator</h2>
         <button id="close" type="button" aria-label="Close panel">×</button>
@@ -95,10 +95,10 @@
       <p id="status" role="status" aria-live="polite"></p>
       <button id="choose" type="button" aria-pressed="false">Choose image</button>
       <div class="actions">
-        <button id="read" type="button" disabled>Read image with local OCR</button>
-        <button id="clear" type="button">Clear OCR preview</button>
+        <button id="read" type="button" disabled>OCR + translate locally</button>
+        <button id="clear" type="button">Clear translation overlays</button>
       </div>
-      <p class="note">This preview shows recognized source text, not a translation. Images are sent only to the local OCR service.</p>
+      <p class="note">OCR and translation run on this PC. Model files download from Hugging Face the first time each language is used; page images and recognized text stay local.</p>
     </section>
     <div id="selection-border" aria-hidden="true"></div>
   `;
@@ -121,6 +121,7 @@
 
   type OcrRegion = {
     text: string;
+    translation: string;
     confidence: number;
     x: number;
     y: number;
@@ -140,7 +141,7 @@
   let selectedImage: HTMLImageElement | null = null;
   let selectingImage = false;
   let sourceLanguage = "spa";
-  let targetLanguage = "English";
+  let targetLanguage = "eng";
 
   function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
@@ -151,6 +152,7 @@
       return false;
     }
     return typeof value.text === "string" &&
+      typeof value.translation === "string" &&
       typeof value.confidence === "number" &&
       typeof value.x === "number" &&
       typeof value.y === "number" &&
@@ -248,7 +250,7 @@
     selectedImage = null;
     selectionBorder.style.display = "none";
     readButton.disabled = true;
-    setStatus(`${visibleImageCount()} page image(s) visible. Choose an image to run OCR.`);
+    setStatus(`${visibleImageCount()} page image(s) visible. Choose an image to run local OCR and translation.`);
   }
 
   function displayOcrRegions(image: HTMLImageElement, regions: OcrRegion[]): void {
@@ -264,7 +266,8 @@
       const element = document.createElement("div");
       element.className = "ocr-region";
       element.setAttribute("role", "note");
-      element.textContent = region.text;
+      element.textContent = region.translation;
+      element.title = `OCR source: ${region.text}`;
       const overlay: Overlay = { image, element, region };
       shadow.append(element);
       overlays.push(overlay);
@@ -272,7 +275,7 @@
     updateOverlayPositions();
     setStatus(regions.length === 0
       ? "No text was recognized. Try another source language or image."
-      : `OCR found ${regions.length} text region(s). Previewing recognized source text.`);
+      : `Translated ${regions.length} text region(s) locally. Hover over a region to see the OCR source.`);
   }
 
   async function readSelectedImage(): Promise<void> {
@@ -285,13 +288,14 @@
     const imageUrl = image.currentSrc || image.src;
     chooseButton.disabled = true;
     readButton.disabled = true;
-    setStatus("Running OCR locally. The first run may download a language model...");
+    setStatus("Running OCR and translation locally. First use may download model files...");
 
     try {
       const response: unknown = await chrome.runtime.sendMessage({
         type: "ocr-image",
         imageUrl,
-        sourceLanguage
+        sourceLanguage,
+        targetLanguage
       });
       if (!isOcrReply(response)) {
         throw new Error("The local OCR service returned an unexpected response.");
@@ -336,15 +340,15 @@
     chooseButton.textContent = "Choose image";
     readButton.disabled = false;
     updateSelectionBorder();
-    setStatus(`Image selected (${image.naturalWidth} × ${image.naturalHeight}). Run local OCR when ready.`);
+    setStatus(`Image selected (${image.naturalWidth} × ${image.naturalHeight}). Run local OCR and translation when ready.`);
   }
 
   function configure(source: string, target: string): void {
     sourceLanguage = source;
     targetLanguage = target;
     languages.textContent =
-      `OCR: ${languageName(sourceLanguage)} · Translation target: ${targetLanguage} (not connected yet)`;
-    setStatus(`${visibleImageCount()} page image(s) visible. Choose an image to run OCR.`);
+      `OCR: ${languageName(sourceLanguage)} → ${languageName(targetLanguage)} translation`;
+    setStatus(`${visibleImageCount()} page image(s) visible. Choose an image to run local OCR and translation.`);
   }
 
   function closePanel(): void {
