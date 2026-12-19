@@ -7,6 +7,8 @@ translates it into English, and previews the translation over the image.
 
 - The extension fetches the selected page image and sends it only to the local
   service running on your PC.
+- HTTP(S) images and page-owned `blob:` images are supported. Blob images are
+  read in the page that created them before being passed to the local service.
 - Tesseract.js performs OCR locally. The first request for a source language
   downloads its recognition data.
 - Transformers.js runs a source-to-English OPUS-MT model locally. Each model
