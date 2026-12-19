@@ -5,10 +5,14 @@
   "description": "A Chrome extension prototype for on-page manga translation overlays.",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "backend": "node backend/server.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.287",
     "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
   }
 }

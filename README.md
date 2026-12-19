@@ -1,40 +1,45 @@
 # Manga Language On-Page Translator
 
-A Chrome extension prototype for previewing translated text over manga page images.
+A Chrome extension prototype that recognizes text in manga page images and
+previews the recognized source text over the image.
 
 ## Current prototype
 
-The extension adds a small panel to the current tab. Choose an image on the page,
-type a translation, and place it as an overlay. This manual preview lets us test
-the in-page reading experience before choosing and integrating OCR and
-translation providers.
-
-The prototype does not yet recognize or translate text automatically. It does
-not upload or store page images.
+- The extension lets you select a page image and sends its bytes to a local
+  OCR service running on your PC.
+- OCR runs with Tesseract.js. The first request for a language downloads its
+  recognition data; the page image itself is not sent to a third party.
+- The extension asks for access only to the current page and image-host domains
+  it finds when you start it.
+- The overlay is an OCR preview of the source text. Automatic translation,
+  text removal, and replacing text inside speech bubbles are not implemented.
 
 ## Build and install
 
-1. Install [Node.js](https://nodejs.org/) (version 20 or newer).
+1. Install Node.js 20 or newer.
 2. Run `npm install`.
 3. Run `npm run build`.
-4. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-5. Select **Load unpacked** and choose this repository's `dist` folder.
+4. In a terminal, run `npm run backend` and leave it running.
+5. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+6. Select **Load unpacked** and choose this repository's `dist` folder.
 
 ## Try it
 
-1. Open a page that contains manga page images.
-2. Click the extension icon and choose a source and target language.
-3. Select **Start overlay**.
-4. In the panel on the page, choose **Choose image**, then click a page image.
-5. Enter a translation and select **Place translation**.
+1. Open a chapter page with manga images.
+2. Click the extension icon, choose the source language, and select **Start
+   overlay**. If the popup then shows **Grant image access**, select it to
+   confirm access to this page's image hosts.
+3. In the on-page panel, select **Choose image**, then click a page image.
+4. Select **Read image with local OCR**. The first run may download a language
+   model, and can take longer than subsequent runs.
+5. Use **Clear OCR preview** to remove the recognized-text overlays.
 
-Use **Clear overlays** in the panel or the extension popup to remove overlays.
-The source-language choice is currently descriptive only; automatic OCR and
-translation are not connected yet.
+Supported OCR selections include Spanish, Italian, Korean, Japanese vertical
+text, simplified Chinese, and English. Choose the language that matches the
+page; automatic language detection is not included yet.
 
 ## Next step
 
-Choose an OCR approach that can detect text regions and return their positions,
-then connect translation and use the returned positions to place overlays
-automatically. Keeping image processing local or using a trusted backend should
-be decided before sending any page images to a third party.
+Choose a translation approach and connect it to the OCR output. OCR regions
+already include text and image coordinates so translated text can replace the
+source text in the on-page preview.
