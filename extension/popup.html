@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manga Translator</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <h1>Manga Translator</h1>
+      <p class="intro">Preview translations over page images.</p>
+
+      <label for="source-language">Source language</label>
+      <select id="source-language">
+        <option>Auto detect</option>
+        <option>Korean</option>
+        <option>Japanese</option>
+        <option>Chinese</option>
+        <option>Spanish</option>
+        <option>Italian</option>
+      </select>
+
+      <label for="target-language">Target language</label>
+      <select id="target-language">
+        <option>English</option>
+        <option>Spanish</option>
+        <option>Italian</option>
+        <option>French</option>
+        <option>Hindi</option>
+      </select>
+
+      <button id="start" class="primary" type="button">Start overlay</button>
+      <button id="clear" type="button">Clear overlays</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
