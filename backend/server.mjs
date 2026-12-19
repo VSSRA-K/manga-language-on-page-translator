@@ -1,9 +1,17 @@
+import { mkdir } from "node:fs/promises";
 import { createServer } from "node:http";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { createWorker } from "tesseract.js";
 
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.OCR_PORT || 8765);
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const MODEL_CACHE = join(
+  process.env.LOCALAPPDATA || homedir(),
+  "manga-language-on-page-translator",
+  "tesseract-cache"
+);
 const MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/bmp"]);
 const LANGUAGES = new Set(["eng", "jpn_vert", "kor", "chi_sim", "spa", "ita"]);
 
@@ -82,12 +90,16 @@ async function recognize(language, image) {
         worker = undefined;
         workerLanguage = undefined;
       }
-      worker = await createWorker(language);
+      await mkdir(MODEL_CACHE, { recursive: true });
+      worker = await createWorker(language, undefined, { cachePath: MODEL_CACHE });
       workerLanguage = language;
     }
 
-    const { data } = await worker.recognize(image);
-    return (data.lines || [])
+    const { data } = await worker.recognize(image, {}, { blocks: true });
+    const lines = (data.blocks || []).flatMap((block) =>
+      (block.paragraphs || []).flatMap((paragraph) => paragraph.lines || [])
+    );
+    return lines
       .map((line) => ({
         text: line.text.trim(),
         confidence: line.confidence,
